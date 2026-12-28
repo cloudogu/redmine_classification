@@ -1,8 +1,8 @@
 # Redmine Classification
 
-A small Redmine plugin that returns **only the value** of the custom field
-`Klassifikation` for an issue or a project, so scripts and other tools can
-read an item's data classification without parsing the full REST response.
+A small Redmine plugin that returns **only the value** of the classification
+custom field for an issue or a project, so scripts and other tools can read an
+item's data classification without parsing the full REST response.
 
 Unclassified issues and projects **inherit** their classification from their
 project and its parent projects.
@@ -10,7 +10,7 @@ project and its parent projects.
 ## Requirements
 
 - Redmine 5.0 or newer (tested with Redmine 6.1.6)
-- A custom field named exactly `Klassifikation` for issues and/or projects
+- A custom field for issues and/or projects, named `Classification` by default
 - REST API enabled (Administration → Settings → API) if you want to use API keys
 
 ## Installation
@@ -27,7 +27,7 @@ The plugin does not create the field; create it yourself:
 
 1. Administration → Custom fields → New custom field → **Issues** or **Projects**
    (you can create both, with the same name).
-2. Name: `Klassifikation` (case-sensitive, must match exactly).
+2. Name: `Classification`, or any other name (see below).
 3. Format: **List**, with one value per line, for example:
    ```
    Öffentlich
@@ -37,8 +37,9 @@ The plugin does not create the field; create it yourself:
    ```
 4. For an issue field, enable it for the relevant trackers and projects.
 
-To use a different field name, change `FIELD_NAME` in
-`app/controllers/classification_controller.rb`.
+If your field has a different name, e.g. `Klassifikation`, enter it under
+Administration → Plugins → Redmine Classification → Configure. It is
+case-sensitive and must match exactly. No restart is needed.
 
 ## Usage
 
@@ -109,7 +110,7 @@ The plugin follows Redmine's own visibility rules:
 | `200` | Success (the body may be empty if no classification is set) |
 | `302` | Plain URL without valid credentials while Redmine requires login: redirect to the login page |
 | `401` | `.json` URL without a logged-in session or valid credentials|
-| `404` | Issue/project not found or not visible, field hidden from the user, or no `Klassifikation` field exists for it |
+| `404` | Issue/project not found or not visible, field hidden from the user, or no field with the configured name exists for it |
 
 `404` is also used for items the user cannot see, so the plugin does not
 reveal whether they exist.
