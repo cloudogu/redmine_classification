@@ -1,2 +1,2 @@
-get 'issues/:id/klassifikation',   to: 'klassifikation#issue', id: /\d+/
-get 'projects/:id/klassifikation', to: 'klassifikation#project'
+get 'issues/:id/classification',   to: 'classification#issue', id: /\d+/
+get 'projects/:id/classification', to: 'classification#project'

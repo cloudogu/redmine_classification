@@ -1,8 +1,8 @@
-# Redmine Klassifikation
+# Redmine Classification
 
-A small Redmine plugin that returns **only the value** of the custom field
-`Klassifikation` for an issue or a project, so scripts and other tools can
-read an item's data classification without parsing the full REST response.
+A small Redmine plugin that returns **only the value** of the classification
+custom field for an issue or a project, so scripts and other tools can read an
+item's data classification without parsing the full REST response.
 
 Unclassified issues and projects **inherit** their classification from their
 project and its parent projects.
@@ -10,12 +10,12 @@ project and its parent projects.
 ## Requirements
 
 - Redmine 5.0 or newer (tested with Redmine 6.1.6)
-- A custom field named exactly `Klassifikation` for issues and/or projects
+- A custom field for issues and/or projects, named `Classification` by default
 - REST API enabled (Administration → Settings → API) if you want to use API keys
 
 ## Installation
 
-1. Copy the `redmine_klassifikation` folder into `<redmine>/plugins/`.
+1. Copy the `redmine_classification` folder into `<redmine>/plugins/`.
 2. Restart Redmine.
 
 No database migration is needed. Afterwards the plugin is listed under
@@ -26,9 +26,9 @@ Administration → Plugins.
 The plugin does not create the field; create it yourself:
 
 1. Administration → Custom fields → New custom field → **Issues** or **Projects**
-   (you can create both, with the same name).
-2. Name: `Klassifikation` (case-sensitive, must match exactly).
-3. Format: **List**, with one value per line, for example:
+   (or both).
+2. Name: `Classification`, or any other name (see below).
+3. Format: **List** (not **Key/value list**), with one value per line, for example:
    ```
    Öffentlich
    Intern
@@ -37,37 +37,43 @@ The plugin does not create the field; create it yourself:
    ```
 4. For an issue field, enable it for the relevant trackers and projects.
 
-To use a different field name, change `FIELD_NAME` in
-`app/controllers/klassifikation_controller.rb`.
+If your field has a different name, e.g. `Klassifikation`, enter it under
+Administration → Plugins → Redmine Classification → Configure. It is
+case-sensitive and must match exactly. No restart is needed.
+
+**Important:** if you use both an issue field and a project field, they must have
+the same name. Otherwise the plugin does not find the issue's own value and
+returns the project's classification, which may be lower.
 
 ## Usage
 
 | Endpoint | Returns |
 |---|---|
-| `GET /issues/:id/klassifikation` | the issue's classification as plain text |
-| `GET /issues/:id/klassifikation.json` | the same as JSON |
-| `GET /projects/:id/klassifikation` | the project's classification as plain text (`:id` = identifier or numeric id) |
-| `GET /projects/:id/klassifikation.json` | the same as JSON |
+| `GET /issues/:id/classification` | the issue's classification as plain text |
+| `GET /issues/:id/classification.json` | the same as JSON |
+| `GET /projects/:id/classification` | the project's classification as plain text (`:id` = identifier or numeric id) |
+| `GET /projects/:id/classification.json` | the same as JSON |
 
 ```bash
-curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/klassifikation
+curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/classification
 # Vertraulich
 
-curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/klassifikation.json
-# {"klassifikation":"Intern","inherited_from":"myproject"}
+curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/classification.json
+# {"classification":"Intern","inherited_from":"myproject"}
 ```
 
 - Plain text is the bare value with no trailing newline, or an empty body if
   no classification is set anywhere.
-- JSON returns `klassifikation` (`null` if not set) and `inherited_from`: the
+- JSON returns `classification` (`null` if not set) and `inherited_from`: the
   identifier of the project the value came from, or `null` if it is the item's
   own value.
 - The response format depends only on the URL extension (`.json`), not on
   the `Accept` header.
 
 Authentication works with a logged-in browser session, the
-`X-Redmine-API-Key` header, the `key` parameter, or HTTP Basic auth, like
-Redmine's REST API.
+`X-Redmine-API-Key` header, the `key` parameter, or HTTP Basic auth.
+If a `.json` request carries API credentials, those are used and the session is
+ignored. On the plain URLs, an existing session takes precedence.
 
 ## Inheritance
 
@@ -108,8 +114,9 @@ The plugin follows Redmine's own visibility rules:
 |---|---|
 | `200` | Success (the body may be empty if no classification is set) |
 | `302` | Plain URL without valid credentials while Redmine requires login: redirect to the login page |
-| `401` | `.json` URL without valid credentials (Redmine's normal REST API behaviour) |
-| `404` | Issue/project not found or not visible, field hidden from the user, or no `Klassifikation` field exists for it |
+| `401` | `.json` URL without a logged-in session or valid credentials|
+| `403` | Like `401`, but the REST API is disabled |
+| `404` | Issue/project not found or not visible, field hidden from the user, or no field with the configured name exists for it |
 
 `404` is also used for items the user cannot see, so the plugin does not
 reveal whether they exist.

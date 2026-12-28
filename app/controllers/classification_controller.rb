@@ -1,5 +1,5 @@
-class KlassifikationController < ApplicationController
-  FIELD_NAME = 'Klassifikation'.freeze
+class ClassificationController < ApplicationController
+  DEFAULT_FIELD_NAME = 'Classification'.freeze
 
   accept_api_auth :issue, :project
 
@@ -31,13 +31,23 @@ class KlassifikationController < ApplicationController
     render_value(value, source == project ? nil : source)
   end
 
+  # Without API credentials, use the browser session for .json URLs too.
+  # Recheck CSRF protection before adding write actions.
+  def api_request?
+    super && (api_key_from_request.present? || request.authorization.present?)
+  end
+
   private
+
+  def field_name
+    @field_name ||= Setting.plugin_redmine_classification['field_name'].to_s.strip.presence || DEFAULT_FIELD_NAME
+  end
 
   # nil     -> the object has no such field
   # :hidden -> the field exists but is not visible to the current user
   # String  -> the value ('' when not set)
   def own_value(customizable)
-    cfv = customizable.custom_field_values.detect { |v| v.custom_field.name == FIELD_NAME }
+    cfv = customizable.custom_field_values.detect { |v| v.custom_field.name == field_name }
     return nil unless cfv
     return :hidden unless customizable.visible_custom_field_values(User.current).include?(cfv)
 
@@ -62,7 +72,7 @@ class KlassifikationController < ApplicationController
   # Decide by URL extension only: with "Accept: */*" respond_to would pick JSON.
   def render_value(value, inherited_from)
     if params[:format] == 'json'
-      render json: { klassifikation: value.presence, inherited_from: inherited_from&.identifier }
+      render json: { classification: value.presence, inherited_from: inherited_from&.identifier }
     else
       render plain: value
     end
