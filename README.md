@@ -66,8 +66,8 @@ curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/klassifikati
   the `Accept` header.
 
 Authentication works with a logged-in browser session, the
-`X-Redmine-API-Key` header, the `key` parameter, or HTTP Basic auth, like
-Redmine's REST API.
+`X-Redmine-API-Key` header, the `key` parameter, or HTTP Basic auth.
+If a request carries API credentials, those are used and the session is ignored.
 
 ## Inheritance
 
@@ -108,7 +108,7 @@ The plugin follows Redmine's own visibility rules:
 |---|---|
 | `200` | Success (the body may be empty if no classification is set) |
 | `302` | Plain URL without valid credentials while Redmine requires login: redirect to the login page |
-| `401` | `.json` URL without valid credentials (Redmine's normal REST API behaviour) |
+| `401` | `.json` URL without a logged-in session or valid credentials|
 | `404` | Issue/project not found or not visible, field hidden from the user, or no `Klassifikation` field exists for it |
 
 `404` is also used for items the user cannot see, so the plugin does not

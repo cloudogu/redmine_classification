@@ -31,6 +31,12 @@ class KlassifikationController < ApplicationController
     render_value(value, source == project ? nil : source)
   end
 
+  # Without API credentials, use the browser session for .json URLs too.
+  # Recheck CSRF protection before adding write actions.
+  def api_request?
+    super && (api_key_from_request.present? || request.authorization.present?)
+  end
+
   private
 
   # nil     -> the object has no such field
