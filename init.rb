@@ -1,5 +1,5 @@
-Redmine::Plugin.register :redmine_klassifikation do
-  name        'Redmine Klassifikation'
+Redmine::Plugin.register :redmine_classification do
+  name        'Redmine Classification'
   author      'Cloudogu'
   description 'Returns the raw value of the custom field "Klassifikation"'
   version     '1.0.0'

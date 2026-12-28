@@ -1,4 +1,4 @@
-# Redmine Klassifikation
+# Redmine Classification
 
 A small Redmine plugin that returns **only the value** of the custom field
 `Klassifikation` for an issue or a project, so scripts and other tools can
@@ -15,7 +15,7 @@ project and its parent projects.
 
 ## Installation
 
-1. Copy the `redmine_klassifikation` folder into `<redmine>/plugins/`.
+1. Copy the `redmine_classification` folder into `<redmine>/plugins/`.
 2. Restart Redmine.
 
 No database migration is needed. Afterwards the plugin is listed under
@@ -38,28 +38,28 @@ The plugin does not create the field; create it yourself:
 4. For an issue field, enable it for the relevant trackers and projects.
 
 To use a different field name, change `FIELD_NAME` in
-`app/controllers/klassifikation_controller.rb`.
+`app/controllers/classification_controller.rb`.
 
 ## Usage
 
 | Endpoint | Returns |
 |---|---|
-| `GET /issues/:id/klassifikation` | the issue's classification as plain text |
-| `GET /issues/:id/klassifikation.json` | the same as JSON |
-| `GET /projects/:id/klassifikation` | the project's classification as plain text (`:id` = identifier or numeric id) |
-| `GET /projects/:id/klassifikation.json` | the same as JSON |
+| `GET /issues/:id/classification` | the issue's classification as plain text |
+| `GET /issues/:id/classification.json` | the same as JSON |
+| `GET /projects/:id/classification` | the project's classification as plain text (`:id` = identifier or numeric id) |
+| `GET /projects/:id/classification.json` | the same as JSON |
 
 ```bash
-curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/klassifikation
+curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/classification
 # Vertraulich
 
-curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/klassifikation.json
-# {"klassifikation":"Intern","inherited_from":"myproject"}
+curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/classification.json
+# {"classification":"Intern","inherited_from":"myproject"}
 ```
 
 - Plain text is the bare value with no trailing newline, or an empty body if
   no classification is set anywhere.
-- JSON returns `klassifikation` (`null` if not set) and `inherited_from`: the
+- JSON returns `classification` (`null` if not set) and `inherited_from`: the
   identifier of the project the value came from, or `null` if it is the item's
   own value.
 - The response format depends only on the URL extension (`.json`), not on

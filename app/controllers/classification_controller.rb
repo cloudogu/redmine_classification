@@ -1,4 +1,4 @@
-class KlassifikationController < ApplicationController
+class ClassificationController < ApplicationController
   FIELD_NAME = 'Klassifikation'.freeze
 
   accept_api_auth :issue, :project
@@ -68,7 +68,7 @@ class KlassifikationController < ApplicationController
   # Decide by URL extension only: with "Accept: */*" respond_to would pick JSON.
   def render_value(value, inherited_from)
     if params[:format] == 'json'
-      render json: { klassifikation: value.presence, inherited_from: inherited_from&.identifier }
+      render json: { classification: value.presence, inherited_from: inherited_from&.identifier }
     else
       render plain: value
     end
