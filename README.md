@@ -26,9 +26,9 @@ Administration → Plugins.
 The plugin does not create the field; create it yourself:
 
 1. Administration → Custom fields → New custom field → **Issues** or **Projects**
-   (you can create both, with the same name).
+   (or both).
 2. Name: `Classification`, or any other name (see below).
-3. Format: **List**, with one value per line, for example:
+3. Format: **List** (not **Key/value list**), with one value per line, for example:
    ```
    Öffentlich
    Intern
@@ -40,6 +40,10 @@ The plugin does not create the field; create it yourself:
 If your field has a different name, e.g. `Klassifikation`, enter it under
 Administration → Plugins → Redmine Classification → Configure. It is
 case-sensitive and must match exactly. No restart is needed.
+
+**Important:** if you use both an issue field and a project field, they must have
+the same name. Otherwise the plugin does not find the issue's own value and
+returns the project's classification, which may be lower.
 
 ## Usage
 
@@ -68,7 +72,8 @@ curl -H "X-Redmine-API-Key: <key>" https://<host>/redmine/issues/42/classificati
 
 Authentication works with a logged-in browser session, the
 `X-Redmine-API-Key` header, the `key` parameter, or HTTP Basic auth.
-If a request carries API credentials, those are used and the session is ignored.
+If a `.json` request carries API credentials, those are used and the session is
+ignored. On the plain URLs, an existing session takes precedence.
 
 ## Inheritance
 
@@ -110,6 +115,7 @@ The plugin follows Redmine's own visibility rules:
 | `200` | Success (the body may be empty if no classification is set) |
 | `302` | Plain URL without valid credentials while Redmine requires login: redirect to the login page |
 | `401` | `.json` URL without a logged-in session or valid credentials|
+| `403` | Like `401`, but the REST API is disabled |
 | `404` | Issue/project not found or not visible, field hidden from the user, or no field with the configured name exists for it |
 
 `404` is also used for items the user cannot see, so the plugin does not
